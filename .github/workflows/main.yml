@@ -1,26 +1,29 @@
 name: Build APK
-
 on:
   push:
   workflow_dispatch:
-
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Unzip project
-        run: unzip -q project.zip -d src
+        run: |
+          Z=$(ls Wellbeing-Log-*.zip | head -1)
+          echo "Using $Z"
+          unzip -q -o "$Z" -d out
+          ls out/WellbeingLog
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "8.7"
-      - name: Build APK
-        run: gradle -p src assembleDebug --no-daemon
+          gradle-version: '8.7'
+      - name: Build
+        working-directory: out/WellbeingLog
+        run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: Wellbeing-Log-APK
-          path: src/app/build/outputs/apk/debug/app-debug.apk
+          path: out/WellbeingLog/app/build/outputs/apk/debug/app-debug.apk
